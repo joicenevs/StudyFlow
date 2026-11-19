@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow — Rotina Acadêmica</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="container">
+    <header class="topbar">
+        <div class="brand">
+            <h1>StudyFlow</h1>
+            <p>Painel de Rotina Acadêmica &amp; Matriz de Prioridades</p>
+        </div>
+        <button class="btn-primary" onclick="abrirModal()">+ Nova Tarefa</button>
+    </header>
+
+    <section class="stats">
+        <div class="stat-card">
+            <div class="stat-label">Cadastradas</div>
+            <div class="stat-value">{{TOTAL_GERAL}}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Foco de Hoje</div>
+            <div class="stat-value">{{TOTAL_DIARIO}}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Concluídas Hoje</div>
+            <div class="stat-value">{{TOTAL_CONCLUIDAS}}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Tempo Restante Hoje</div>
+            <div class="stat-value">{{MINUTOS_RESTANTES}} min</div>
+        </div>
+    </section>
+
+    <section class="secao">
+        <div class="secao-header">
+            <h2>To-Do List Diário</h2>
+            <span class="tag">{{TOTAL_DIARIO}} prioridades</span>
+        </div>
+        {{TODO_LIST}}
+    </section>
+
+    <section class="secao">
+        <div class="secao-header">
+            <h2>Matriz de Prioridades (Eisenhower)</h2>
+        </div>
+        <div class="matriz">
+            <div class="quadrante q1">
+                <h3>Q1 — Fazer Agora (Urgente &amp; Importante)</h3>
+                {{Q1}}
+            </div>
+            <div class="quadrante q2">
+                <h3>Q2 — Agendar (Importante)</h3>
+                {{Q2}}
+            </div>
+            <div class="quadrante q3">
+                <h3>Q3 — Delegar / Reduzir (Urgente)</h3>
+                {{Q3}}
+            </div>
+            <div class="quadrante q4">
+                <h3>Q4 — Eliminar / Depois</h3>
+                {{Q4}}
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Modal de Cadastro -->
+<div id="modalNovaTarefa" class="modal-overlay" onclick="fecharFora(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Nova Tarefa Acadêmica</h2>
+            <button class="btn-fechar" onclick="fecharModal()">&times;</button>
+        </div>
+
+        <form method="POST" action="/adicionar">
+            <div class="campo">
+                <label>Tipo de Tarefa (Herança POO)</label>
+                <select name="tipo" id="tipoTarefa" onchange="alternarCampos()">
+                    <option value="unica">Tarefa Única (Prova, Trabalho, Entrega)</option>
+                    <option value="recorrente">Tarefa Recorrente (Hábito de Estudo)</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label>Título</label>
+                <input type="text" name="titulo" placeholder="Ex: Trabalho Final de POO I" required>
+            </div>
+
+            <div class="linha-2">
+                <div class="campo">
+                    <label>Disciplina</label>
+                    <input type="text" name="disciplina" placeholder="Ex: POO I" required>
+                </div>
+                <div class="campo">
+                    <label>Tempo Estimado (min)</label>
+                    <input type="number" name="tempo" min="5" value="45" required>
+                </div>
+            </div>
+
+            <div class="checks">
+                <label><input type="checkbox" name="urgente"> É urgente?</label>
+                <label><input type="checkbox" name="importante" checked> É importante?</label>
+            </div>
+
+            <div id="camposUnica" class="bloco-especifico">
+                <div class="bloco-titulo">Detalhes da Tarefa Única</div>
+                <div class="linha-2">
+                    <div class="campo">
+                        <label>Data Limite</label>
+                        <input type="date" name="dataLimite">
+                    </div>
+                    <div class="campo">
+                        <label>Peso na Nota</label>
+                        <input type="number" step="0.1" min="0" max="10" name="pesoNaNota" value="2.0">
+                    </div>
+                </div>
+            </div>
+
+            <div id="camposRecorrente" class="bloco-especifico" style="display:none;">
+                <div class="bloco-titulo">Detalhes da Tarefa Recorrente</div>
+                <div class="campo">
+                    <label>Frequência Semanal</label>
+                    <input type="text" name="frequenciaSemanal" placeholder="Ex: Seg, Qua, Sex">
+                </div>
+                <div class="linha-2">
+                    <div class="campo">
+                        <label>Sequência Atual (dias)</label>
+                        <input type="number" name="sequenciaDiasAtuais" min="0" value="1">
+                    </div>
+                    <div class="campo">
+                        <label>Meta Diária (min)</label>
+                        <input type="number" name="metaMinutosDiarios" min="5" value="30">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-acoes">
+                <button type="button" class="btn-sec" onclick="fecharModal()">Cancelar</button>
+                <button type="submit" class="btn-primary">Salvar Tarefa</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function abrirModal() {
+        document.getElementById('modalNovaTarefa').classList.add('aberto');
+    }
+    function fecharModal() {
+        document.getElementById('modalNovaTarefa').classList.remove('aberto');
+    }
+    function fecharFora(e) {
+        if (e.target.id === 'modalNovaTarefa') fecharModal();
+    }
+    function alternarCampos() {
+        var tipo = document.getElementById('tipoTarefa').value;
+        document.getElementById('camposUnica').style.display = (tipo === 'unica') ? 'block' : 'none';
+        document.getElementById('camposRecorrente').style.display = (tipo === 'recorrente') ? 'block' : 'none';
+    }
+</script>
+</body>
+</html>
