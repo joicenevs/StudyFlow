@@ -34,7 +34,36 @@
             <div class="stat-value">{{MINUTOS_RESTANTES}} min</div>
         </div>
     </section>
+    <section class="secao pomodoro-secao">
+        <div class="secao-header">
+            <h2>Sessão Pomodoro</h2>
+            <div class="pomodoro-ciclos">
+                Ciclos concluídos hoje: <strong id="pomodoroCiclos">0</strong>
+                <button type="button" class="btn-link-reset" onclick="zerarCiclos()">Zerar</button>
+            </div>
+        </div>
 
+        <div class="pomodoro-box">
+            <div class="pomodoro-modos">
+                <button type="button" class="modo-btn ativo" data-modo="foco" onclick="selecionarModo('foco')">Foco (25 min)</button>
+                <button type="button" class="modo-btn" data-modo="curta" onclick="selecionarModo('curta')">Pausa Curta (5 min)</button>
+                <button type="button" class="modo-btn" data-modo="longa" onclick="selecionarModo('longa')">Pausa Longa (15 min)</button>
+            </div>
+
+            <div id="pomodoroDisplay" class="pomodoro-display">25:00</div>
+            <div id="pomodoroStatus" class="pomodoro-status">Pronto para iniciar o foco</div>
+
+            <div class="pomodoro-barra-fundo">
+                <div id="pomodoroBarra" class="pomodoro-barra-progresso"></div>
+            </div>
+
+            <div class="pomodoro-controles">
+                <button type="button" id="btnIniciarPomo" class="btn-primary" onclick="iniciarPomodoro()">Iniciar</button>
+                <button type="button" class="btn-sec" onclick="pausarPomodoro()">Pausar</button>
+                <button type="button" class="btn-sec" onclick="reiniciarPomodoro()">Reiniciar</button>
+            </div>
+        </div>
+    </section>
     <section class="secao">
         <div class="secao-header">
             <h2>To-Do List Diário</h2>
@@ -96,8 +125,8 @@
                     <input type="text" name="disciplina" placeholder="Ex: POO I" required>
                 </div>
                 <div class="campo">
-                    <label>Tempo Estimado (min)</label>
-                    <input type="number" name="tempo" min="5" value="45" required>
+                    <label>Tempo Estimado (min) <span class="label-opcional">(opcional)</span></label>
+                    <input type="number" name="tempo" min="1" placeholder="Ex: 45 (ou deixe vazio)">
                 </div>
             </div>
 
@@ -160,6 +189,129 @@
         var tipo = document.getElementById('tipoTarefa').value;
         document.getElementById('camposUnica').style.display = (tipo === 'unica') ? 'block' : 'none';
         document.getElementById('camposRecorrente').style.display = (tipo === 'recorrente') ? 'block' : 'none';
+    }
+
+    // --- Sessão Pomodoro ---
+    const temposModo = {
+        foco: 25 * 60,
+        curta: 5 * 60,
+        longa: 15 * 60
+    };
+    const nomesModo = {
+        foco: 'Modo Foco',
+        curta: 'Pausa Curta',
+        longa: 'Pausa Longa'
+    };
+
+    let modoAtual = 'foco';
+    let tempoTotal = temposModo.foco;
+    let segundosRestantes = tempoTotal;
+    let intervaloPomodoro = null;
+    let ciclosConcluidos = parseInt(localStorage.getItem('studyflow_ciclos') || '0', 10);
+
+    document.getElementById('pomodoroCiclos').textContent = ciclosConcluidos;
+
+    function formatarTempo(segundos) {
+        const min = String(Math.floor(segundos / 60)).padStart(2, '0');
+        const seg = String(segundos % 60).padStart(2, '0');
+        return min + ':' + seg;
+    }
+
+    function atualizarTelaPomodoro() {
+        const textoTempo = formatarTempo(segundosRestantes);
+        document.getElementById('pomodoroDisplay').textContent = textoTempo;
+
+        const porcentagem = ((tempoTotal - segundosRestantes) / tempoTotal) * 100;
+        document.getElementById('pomodoroBarra').style.width = porcentagem + '%';
+
+        if (intervaloPomodoro) {
+            document.title = '(' + textoTempo + ') StudyFlow';
+        } else {
+            document.title = 'StudyFlow — Rotina Acadêmica';
+        }
+    }
+
+    function selecionarModo(modo) {
+        pausarPomodoro();
+        modoAtual = modo;
+        tempoTotal = temposModo[modo];
+        segundosRestantes = tempoTotal;
+
+        document.querySelectorAll('.modo-btn').forEach(btn => {
+            btn.classList.toggle('ativo', btn.dataset.modo === modo);
+        });
+        document.getElementById('pomodoroStatus').textContent = nomesModo[modo] + ' selecionado';
+        atualizarTelaPomodoro();
+    }
+
+    function iniciarPomodoro() {
+        if (intervaloPomodoro) return;
+
+        document.getElementById('pomodoroStatus').textContent = nomesModo[modoAtual] + ' em andamento...';
+        intervaloPomodoro = setInterval(() => {
+            if (segundosRestantes > 0) {
+                segundosRestantes--;
+                atualizarTelaPomodoro();
+            } else {
+                clearInterval(intervaloPomodoro);
+                intervaloPomodoro = null;
+                tocarAlertaPomodoro();
+
+                if (modoAtual === 'foco') {
+                    ciclosConcluidos++;
+                    localStorage.setItem('studyflow_ciclos', String(ciclosConcluidos));
+                    document.getElementById('pomodoroCiclos').textContent = ciclosConcluidos;
+                    document.getElementById('pomodoroStatus').textContent = 'Ciclo de foco concluído! Faça uma pausa.';
+                    alert('Ciclo de foco concluído! Hora de fazer uma pausa.');
+                } else {
+                    document.getElementById('pomodoroStatus').textContent = 'Pausa finalizada! Pronto para voltar ao foco.';
+                    alert('Pausa finalizada! Pronto para o próximo ciclo de foco.');
+                }
+                atualizarTelaPomodoro();
+            }
+        }, 1000);
+        atualizarTelaPomodoro();
+    }
+
+    function pausarPomodoro() {
+        if (intervaloPomodoro) {
+            clearInterval(intervaloPomodoro);
+            intervaloPomodoro = null;
+            document.getElementById('pomodoroStatus').textContent = nomesModo[modoAtual] + ' pausado';
+            atualizarTelaPomodoro();
+        }
+    }
+
+    function reiniciarPomodoro() {
+        pausarPomodoro();
+        segundosRestantes = tempoTotal;
+        document.getElementById('pomodoroStatus').textContent = 'Pronto para iniciar';
+        atualizarTelaPomodoro();
+    }
+
+    function zerarCiclos() {
+        ciclosConcluidos = 0;
+        localStorage.setItem('studyflow_ciclos', '0');
+        document.getElementById('pomodoroCiclos').textContent = '0';
+    }
+
+    // Gera um bipe suave direto pelo navegador (sem precisar de arquivo de áudio)
+    function tocarAlertaPomodoro() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 880;
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.8);
+        } catch (e) {
+            // Ignora caso o navegador bloqueie áudio automático
+        }
     }
 </script>
 </body>

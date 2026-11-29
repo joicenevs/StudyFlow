@@ -11,7 +11,7 @@ public class TarefaAcademica {
         this.id = id;
         this.titulo = titulo;
         this.disciplina = disciplina;
-        this.tempoEstimadoMinutos = tempoEstimadoMinutos;
+        this.tempoEstimadoMinutos = Math.max(0, tempoEstimadoMinutos);
         this.urgente = urgente;
         this.importante = importante;
         this.concluidaHoje = false;
@@ -93,7 +93,8 @@ public class TarefaAcademica {
 
     public String exibirResumo() {
         String status = concluidaHoje ? "[Concluída]" : "[Pendente]";
+        String duracao = (tempoEstimadoMinutos > 0) ? (tempoEstimadoMinutos + " min") : "Sem tempo definido";
         return "#" + id + " " + status + " " + titulo + " (" + disciplina + ") - "
-                + tempoEstimadoMinutos + " min | " + definirQuadrantePrioridade();
+                + duracao + " | " + definirQuadrantePrioridade();
     }
 }

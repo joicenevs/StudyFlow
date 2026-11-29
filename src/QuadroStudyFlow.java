@@ -78,7 +78,24 @@ public class QuadroStudyFlow {
         }
         return "Tarefa com ID #" + id + " não encontrada.";
     }
+    public String excluirTarefaPorId(int id) {
+        for (int i = 0; i < totalGeral; i++) {
+            if (bancoGeralTarefas[i].getId() == id) {
+                String tituloRemovido = bancoGeralTarefas[i].getTitulo();
 
+                // Desloca os itens à direita uma casa para a esquerda
+                for (int j = i; j < totalGeral - 1; j++) {
+                    bancoGeralTarefas[j] = bancoGeralTarefas[j + 1];
+                }
+                bancoGeralTarefas[totalGeral - 1] = null;
+                totalGeral--;
+
+                montarToDoListDiario();
+                return "Tarefa #" + id + " ('" + tituloRemovido + "') excluída com sucesso.";
+            }
+        }
+        return "Tarefa com ID #" + id + " não encontrada.";
+    }
     // Lê o template web/index.html e substitui os marcadores {{...}} pelos dados vivos
     public String gerarPaginaWebHTML() {
         montarToDoListDiario();
@@ -164,15 +181,25 @@ public class QuadroStudyFlow {
             tipoBadge = "<span class='tag'>Acadêmica</span>";
         }
 
-        String acaoRodape;
+        String tagTempo = (t.getTempoEstimadoMinutos() > 0)
+                ? "<span class='tag'>" + t.getTempoEstimadoMinutos() + " min</span>"
+                : "<span class='tag tag-sem-tempo'>Sem tempo definido</span>";
+
+        String botaoConcluir;
         if (t.isConcluidaHoje()) {
-            acaoRodape = "<span class='badge-ok'>&#10003; Concluída hoje</span>";
+            botaoConcluir = "<span class='badge-ok'>&#10003; Concluída hoje</span>";
         } else {
-            acaoRodape = "<form method='POST' action='/concluir' class='form-concluir'>"
+            botaoConcluir = "<form method='POST' action='/concluir' class='form-acao'>"
                     + "<input type='hidden' name='id' value='" + t.getId() + "'>"
                     + "<button type='submit' class='btn-concluir'>&#10003; Concluir</button>"
                     + "</form>";
         }
+
+        String botaoExcluir = "<form method='POST' action='/excluir' class='form-acao' "
+                + "onsubmit=\"return confirm('Deseja realmente excluir esta tarefa?');\">"
+                + "<input type='hidden' name='id' value='" + t.getId() + "'>"
+                + "<button type='submit' class='btn-excluir' title='Excluir tarefa'>Excluir</button>"
+                + "</form>";
 
         return "<div class='" + classeStatus + "'>"
                 + "<div class='card-topo'>"
@@ -181,12 +208,12 @@ public class QuadroStudyFlow {
                 + "</div>"
                 + "<div class='tags'>"
                 + "<span class='tag tag-disc'>" + escaparHtml(t.getDisciplina()) + "</span>"
-                + "<span class='tag'>" + t.getTempoEstimadoMinutos() + " min</span>"
+                + tagTempo
                 + detalhesExtra
                 + "</div>"
                 + "<div class='card-rodape'>"
                 + "<span class='quadrante-texto'>" + escaparHtml(t.definirQuadrantePrioridade()) + "</span>"
-                + acaoRodape
+                + "<div class='card-acoes'>" + botaoConcluir + botaoExcluir + "</div>"
                 + "</div></div>";
     }
 

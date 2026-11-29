@@ -101,6 +101,23 @@ public class Main {
                 exchange.close();
             });
 
+            // Rota para excluir tarefa pelo botão no card
+            servidor.createContext("/excluir", exchange -> {
+                if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                    String corpo = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                    Map<String, String> dados = lerDadosFormulario(corpo);
+                    int id = parseIntSeguro(dados.get("id"), -1);
+
+                    if (id != -1) {
+                        String resultado = quadro.excluirTarefaPorId(id);
+                        System.out.println("\n[Web] " + resultado);
+                    }
+                }
+                exchange.getResponseHeaders().set("Location", "/");
+                exchange.sendResponseHeaders(303, -1);
+                exchange.close();
+            });
+
             // Rota para cadastrar nova tarefa pelo modal web
             servidor.createContext("/adicionar", exchange -> {
                 if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
@@ -110,7 +127,8 @@ public class Main {
                     String tipo = dados.getOrDefault("tipo", "unica");
                     String titulo = dados.getOrDefault("titulo", "Sem título").trim();
                     String disciplina = dados.getOrDefault("disciplina", "Geral").trim();
-                    int tempo = parseIntSeguro(dados.get("tempo"), 30);
+                    String tempoTexto = dados.getOrDefault("tempo", "").trim();
+                    int tempo = tempoTexto.isEmpty() ? 0 : Math.max(0, parseIntSeguro(tempoTexto, 0));
                     boolean urgente = dados.containsKey("urgente");
                     boolean importante = dados.containsKey("importante");
 
@@ -121,7 +139,8 @@ public class Main {
                         String frequencia = dados.getOrDefault("frequenciaSemanal", "Diária").trim();
                         if (frequencia.isEmpty()) frequencia = "Diária";
                         int sequencia = parseIntSeguro(dados.get("sequenciaDiasAtuais"), 0);
-                        int meta = parseIntSeguro(dados.get("metaMinutosDiarios"), tempo);
+                        String metaTexto = dados.getOrDefault("metaMinutosDiarios", "").trim();
+                        int meta = metaTexto.isEmpty() ? tempo : Math.max(0, parseIntSeguro(metaTexto, tempo));
 
                         novaTarefa = new TarefaRecorrente(
                                 novoId, titulo, disciplina, tempo, urgente, importante,
@@ -184,8 +203,9 @@ public class Main {
                         String titulo = scanner.nextLine();
                         System.out.print("Disciplina: ");
                         String disciplina = scanner.nextLine();
-                        System.out.print("Tempo estimado (minutos): ");
-                        int tempo = Integer.parseInt(scanner.nextLine().trim());
+                        System.out.print("Tempo estimado em minutos (opcional - Enter para pular): ");
+                        String tempoTexto = scanner.nextLine().trim();
+                        int tempo = tempoTexto.isEmpty() ? 0 : Math.max(0, Integer.parseInt(tempoTexto));
                         System.out.print("É urgente? (s/n): ");
                         boolean urgente = scanner.nextLine().trim().equalsIgnoreCase("s");
                         System.out.print("É importante? (s/n): ");
@@ -216,8 +236,9 @@ public class Main {
                         String titulo = scanner.nextLine();
                         System.out.print("Disciplina: ");
                         String disciplina = scanner.nextLine();
-                        System.out.print("Tempo estimado (minutos): ");
-                        int tempo = Integer.parseInt(scanner.nextLine().trim());
+                        System.out.print("Tempo estimado em minutos (opcional - Enter para pular): ");
+                        String tempoTexto = scanner.nextLine().trim();
+                        int tempo = tempoTexto.isEmpty() ? 0 : Math.max(0, Integer.parseInt(tempoTexto));
                         System.out.print("É urgente? (s/n): ");
                         boolean urgente = scanner.nextLine().trim().equalsIgnoreCase("s");
                         System.out.print("É importante? (s/n): ");
@@ -259,6 +280,15 @@ public class Main {
                         System.out.print("Digite o ID da tarefa a concluir: ");
                         int id = Integer.parseInt(scanner.nextLine().trim());
                         System.out.println(quadro.concluirTarefaPorId(id));
+                    } catch (NumberFormatException e) {
+                        System.out.println("ID inválido. Digite apenas números.");
+                    }
+                }
+                case 6 -> {
+                    try {
+                        System.out.print("Digite o ID da tarefa a excluir: ");
+                        int id = Integer.parseInt(scanner.nextLine().trim());
+                        System.out.println(quadro.excluirTarefaPorId(id));
                     } catch (NumberFormatException e) {
                         System.out.println("ID inválido. Digite apenas números.");
                     }
