@@ -788,3 +788,95 @@ body {
     .linha-2 { grid-template-columns: 1fr; }
     .pomodoro-display { font-size: 46px; }
 }
+
+/* ========================
+   SELETOR DE DIAS DA SEMANA
+   ======================== */
+.dias-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.campo .dia-btn {
+    margin: 0;
+    cursor: pointer;
+    position: relative;
+}
+
+.campo .dia-btn input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    pointer-events: none;
+}
+
+.dia-btn span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 4px;
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.dia-btn:hover span {
+    border-color: var(--neon-cyan);
+    color: var(--text-primary);
+}
+
+.dia-btn input:checked + span {
+    background: rgba(18, 202, 181, 0.16);
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 12px rgba(18, 202, 181, 0.3);
+}
+
+.dia-btn input:focus-visible + span {
+    outline: 2px solid var(--neon-pink);
+    outline-offset: 1px;
+}
+
+.dias-atalhos {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-atalho {
+    font-family: var(--font-code);
+    background: transparent;
+    border: 1px dashed var(--border-bright);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-atalho:hover {
+    border-color: var(--neon-pink);
+    color: var(--text-primary);
+}
+
+@media (max-width: 480px) {
+    .dias-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}

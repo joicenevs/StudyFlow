@@ -149,21 +149,22 @@
                 </div>
             </div>
 
-            <div id="camposRecorrente" class="bloco-especifico" style="display:none;">
-                <div class="bloco-titulo">Detalhes da Tarefa Recorrente</div>
-                <div class="campo">
-                    <label>Frequência Semanal</label>
-                    <input type="text" name="frequenciaSemanal" placeholder="Ex: Seg, Qua, Sex">
+            <div class="campo">
+                <label>Frequência Semanal <span class="label-opcional">(selecione os dias)</span></label>
+                <input type="hidden" name="frequenciaSemanal" id="frequenciaSemanalHidden" value="">
+                <div class="dias-grid">
+                    <label class="dia-btn"><input type="checkbox" value="Seg" onchange="atualizarFrequencia()"><span>Seg</span></label>
+                    <label class="dia-btn"><input type="checkbox" value="Ter" onchange="atualizarFrequencia()"><span>Ter</span></label>
+                    <label class="dia-btn"><input type="checkbox" value="Qua" onchange="atualizarFrequencia()"><span>Qua</span></label>
+                    <label class="dia-btn"><input type="checkbox" value="Qui" onchange="atualizarFrequencia()"><span>Qui</span></label>
+                    <label class="dia-btn"><input type="checkbox" value="Sex" onchange="atualizarFrequencia()"><span>Sex</span></label>
+                    <label class="dia-btn"><input type="checkbox" value="Sáb" onchange="atualizarFrequencia()"><span>Sáb</span></label>
+                    <label class="dia-btn"><input type="checkbox" value="Dom" onchange="atualizarFrequencia()"><span>Dom</span></label>
                 </div>
-                <div class="linha-2">
-                    <div class="campo">
-                        <label>Sequência Atual (dias)</label>
-                        <input type="number" name="sequenciaDiasAtuais" min="0" value="1">
-                    </div>
-                    <div class="campo">
-                        <label>Meta Diária (min)</label>
-                        <input type="number" name="metaMinutosDiarios" min="5" value="30">
-                    </div>
+                <div class="dias-atalhos">
+                    <button type="button" class="btn-atalho" onclick="selecionarDias(['Seg','Ter','Qua','Qui','Sex'])">Seg–Sex</button>
+                    <button type="button" class="btn-atalho" onclick="selecionarDias(['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'])">Todos os dias</button>
+                    <button type="button" class="btn-atalho" onclick="selecionarDias([])">Limpar</button>
                 </div>
             </div>
 
@@ -189,6 +190,21 @@
         var tipo = document.getElementById('tipoTarefa').value;
         document.getElementById('camposUnica').style.display = (tipo === 'unica') ? 'block' : 'none';
         document.getElementById('camposRecorrente').style.display = (tipo === 'recorrente') ? 'block' : 'none';
+    }
+    // --- Seletor de Dias da Semana ---
+    function atualizarFrequencia() {
+        const marcados = Array.from(document.querySelectorAll('.dia-btn input:checked'))
+            .map(cb => cb.value);
+
+        const campoOculto = document.getElementById('frequenciaSemanalHidden');
+        campoOculto.value = (marcados.length === 7) ? 'Diária' : marcados.join(', ');
+    }
+
+    function selecionarDias(listaDias) {
+        document.querySelectorAll('.dia-btn input').forEach(cb => {
+            cb.checked = listaDias.includes(cb.value);
+        });
+        atualizarFrequencia();
     }
 
     // --- Sessão Pomodoro ---
