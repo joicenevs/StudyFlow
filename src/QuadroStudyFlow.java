@@ -17,6 +17,7 @@ public class QuadroStudyFlow {
         this.totalDiario = 0;
     }
 
+
     public boolean adicionarTarefa(TarefaAcademica t) {
         if (t == null || totalGeral >= bancoGeralTarefas.length) {
             return false;

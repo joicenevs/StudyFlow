@@ -85,6 +85,7 @@ public class TarefaAcademica {
         }
     }
 
+
     public String registrarConclusaoDiaria() {
         this.concluidaHoje = true;
         return "Tarefa '" + titulo + "' marcada como concluída hoje.";

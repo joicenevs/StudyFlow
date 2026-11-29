@@ -14,6 +14,7 @@ public class TarefaRecorrente extends TarefaAcademica {
 
     }
 
+
     public String getFrequenciaSemanal() {
         return frequenciaSemanal;
     }

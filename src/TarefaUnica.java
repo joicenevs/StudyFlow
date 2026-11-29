@@ -74,6 +74,7 @@ public class TarefaUnica extends TarefaAcademica {
         this.pesoNaNota = pesoNaNota;
     }
 
+
     @Override
     public String definirQuadrantePrioridade() {
         if (diasRestantes < 0) {
