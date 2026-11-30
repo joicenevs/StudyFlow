@@ -82,7 +82,7 @@ public class QuadroStudyFlow {
             if (bancoGeralTarefas[i].getId() == id) {
                 String tituloRemovido = bancoGeralTarefas[i].getTitulo();
 
-                // Desloca os itens à direita uma casa para a esquerda
+                
                 for (int j = i; j < totalGeral - 1; j++) {
                     bancoGeralTarefas[j] = bancoGeralTarefas[j + 1];
                 }
@@ -95,7 +95,7 @@ public class QuadroStudyFlow {
         }
         return "Tarefa com ID #" + id + " não encontrada.";
     }
-    // Lê o template web/index.html e substitui os marcadores {{...}} pelos dados vivos
+  
     public String gerarPaginaWebHTML() {
         montarToDoListDiario();
 
