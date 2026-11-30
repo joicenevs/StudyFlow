@@ -13,7 +13,7 @@ import java.nio.file.Path;
 public class Main {
 
 
-    // Contador compartilhado entre console e interface web
+
     private static int proximoId = 5;
 
     private static synchronized int gerarProximoId() {
@@ -54,7 +54,7 @@ public class Main {
             int porta = (portaEnv != null && !portaEnv.isEmpty()) ? Integer.parseInt(portaEnv) : 8080;
 
             HttpServer servidor = HttpServer.create(new InetSocketAddress("0.0.0.0", porta), 0);
-            // Rota principal: exibe a página HTML
+            // rota principal
             servidor.createContext("/", exchange -> {
                 String paginaHtml = quadro.gerarPaginaWebHTML();
                 byte[] bytes = paginaHtml.getBytes(StandardCharsets.UTF_8);
@@ -67,7 +67,7 @@ public class Main {
                 }
             });
 
-            // Rota para servir o arquivo CSS separado
+            //servir o arquivo CSS separado
             servidor.createContext("/style.css", exchange -> {
                 Path caminhoCss = Path.of("web/style.css");
                 if (Files.exists(caminhoCss)) {
@@ -83,7 +83,7 @@ public class Main {
                 }
             });
 
-            // Rota para concluir tarefa pelo botão no card
+      
             servidor.createContext("/concluir", exchange -> {
                 if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
                     String corpo = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -101,7 +101,7 @@ public class Main {
                 exchange.close();
             });
 
-            // Rota para excluir tarefa pelo botão no card
+            //excluir tarefa pelo botão no card
             servidor.createContext("/excluir", exchange -> {
                 if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
                     String corpo = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -118,7 +118,7 @@ public class Main {
                 exchange.close();
             });
 
-            // Rota para cadastrar nova tarefa pelo modal web
+            //cadastrar nova tarefa pelo modal 
             servidor.createContext("/adicionar", exchange -> {
                 if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
                     String corpo = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
