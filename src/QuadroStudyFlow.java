@@ -4,7 +4,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class QuadroStudyFlow {
-    // Atributos privados conforme o diagrama UML
     private TarefaAcademica[] bancoGeralTarefas;
     private TarefaAcademica[] toDoListDiario;
     private int totalGeral;
