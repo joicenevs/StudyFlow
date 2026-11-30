@@ -8,7 +8,7 @@ public class TarefaUnica extends TarefaAcademica {
     private int diasRestantes;
     private double pesoNaNota;
 
-    // Construtor principal (mantém os 9 parâmetros do diagrama UML)
+    // construtor principal 
     public TarefaUnica(int id, String titulo, String disciplina, int tempoEstimadoMinutos,
                        boolean urgente, boolean importante,
                        String dataLimite, int diasRestantes, double pesoNaNota) {
@@ -18,14 +18,14 @@ public class TarefaUnica extends TarefaAcademica {
         this.pesoNaNota = pesoNaNota;
     }
 
-    // Sobrecarga de construtor: calcula diasRestantes automaticamente pela dataLimite
+    // sobrecarga de construtor
     public TarefaUnica(int id, String titulo, String disciplina, int tempoEstimadoMinutos,
                        boolean urgente, boolean importante,
                        String dataLimite, double pesoNaNota) {
         this(id, titulo, disciplina, tempoEstimadoMinutos, urgente, importante, dataLimite, 0, pesoNaNota);
     }
 
-    // Calcula a diferença em dias entre hoje e a dataLimite (aceita dd/MM/yyyy ou yyyy-MM-dd)
+    // diferença em dias entre hoje e a dataLimite (aceita dd/MM/yyyy ou yyyy-MM-dd)
     private int calcularDiasRestantes(String dataTexto, int valorPadrao) {
         if (dataTexto == null || dataTexto.trim().isEmpty()) {
             return valorPadrao;
@@ -39,7 +39,7 @@ public class TarefaUnica extends TarefaAcademica {
             return (int) ChronoUnit.DAYS.between(hoje, dataPrazo);
         } catch (DateTimeParseException e1) {
             try {
-                // Caso a data venha no formato ISO (yyyy-MM-dd) direto do HTML
+                // se a data vier no formato ISO (yyyy-MM-dd) direto do HTML
                 LocalDate dataPrazo = LocalDate.parse(limpa);
                 return (int) ChronoUnit.DAYS.between(hoje, dataPrazo);
             } catch (DateTimeParseException e2) {
@@ -54,7 +54,6 @@ public class TarefaUnica extends TarefaAcademica {
 
     public void setDataLimite(String dataLimite) {
         this.dataLimite = dataLimite;
-        // Recalcula automaticamente se a data de entrega for alterada
         this.diasRestantes = calcularDiasRestantes(dataLimite, this.diasRestantes);
     }
 
